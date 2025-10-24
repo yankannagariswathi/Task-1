@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Skill Resume Matcher | Web Developer Role</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #ffffff);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #1565c0;
+            color: white;
+            text-align: center;
+            padding: 25px 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 60px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        input[type=file] {
+            margin: 25px 0;
+            padding: 12px;
+            border: 2px dashed #1565c0;
+            border-radius: 10px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        input[type=file]:hover {
+            background: #f0f8ff;
+        }
+
+        button {
+            background: #1565c0;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s ease;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        .result {
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .result h3 {
+            text-align: center;
+        }
+
+        .progress {
+            background: #ddd;
+            border-radius: 20px;
+            height: 20px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            text-align: center;
+            color: white;
+            font-size: 13px;
+            line-height: 20px;
+            transition: width 0.6s ease;
+            border-radius: 20px;
+        }
+
+        .excellent { background: #2e7d32; }
+        .good { background: #0288d1; }
+        .average { background: #f9a825; }
+        .needs-improvement { background: #c62828; }
+
+        footer {
+            text-align: center;
+            color: #555;
+            margin-top: 60px;
+            font-size: 14px;
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            margin: 20px auto;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #1565c0;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Resume Checker — Web Developer Role</h1>
+    <p>Upload your resume to get a detailed skill match and score</p>
+</header>
+
+<div class="container">
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" name="resume" accept=".pdf,.docx" required>
+        <br>
+        <button type="submit">Analyze Resume</button>
+    </form>
+
+    <div class="loader" id="loader"></div>
+
+    <div id="result" class="result"></div>
+</div>
+
+<footer>
+    <p> Resume Analyzer</p>
+</footer>
+
+<script>
+    const form = document.getElementById('uploadForm');
+    const loader = document.getElementById('loader');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        resultDiv.innerHTML = "";
+        loader.style.display = "block";
+
+        const formData = new FormData(e.target);
+        const response = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await response.json();
+        loader.style.display = "none";
+
+        if (data.error) {
+            resultDiv.innerHTML = `<p style="color:red; text-align:center;">${data.error}</p>`;
+            return;
+        }
+
+        let ratingClass = data.rating.toLowerCase().replace(" ", "-");
+        let colorClass = ratingClass === "excellent" ? "excellent" :
+                         ratingClass === "good" ? "good" :
+                         ratingClass === "average" ? "average" : "needs-improvement";
+
+        resultDiv.innerHTML = `
+            <h3>Resume Evaluation Result</h3>
+            <div class="progress">
+                <div class="progress-bar ${colorClass}" style="width: ${data.score}%;"></div>
+            </div>
+            <p style="text-align:center;"><strong>Score:</strong> ${data.score}/100</p>
+            <p style="text-align:center;"><strong>Rating:</strong> <span class="${colorClass}">${data.rating}</span></p>
+            <hr>
+            <h4>Matched Skills</h4>
+            <ul>
+                <li><b>Basic:</b> ${data.matched_skills.basic.join(', ') || 'None'}</li>
+                <li><b>Medium:</b> ${data.matched_skills.medium.join(', ') || 'None'}</li>
+                <li><b>Advanced:</b> ${data.matched_skills.advanced.join(', ') || 'None'}</li>
+                <li><b>Soft:</b> ${data.matched_skills.soft.join(', ') || 'None'}</li>
+            </ul>
+        `;
+    });
+</script>
+
+</body>
+</html>

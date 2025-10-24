@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Update Skills</title>
+<style>
+body { font-family:'Segoe UI', sans-serif; background:#f0f2f5; padding:20px; }
+.container { max-width:500px; margin:50px auto; background:white; padding:30px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.1); text-align:center; }
+input, button { width:100%; padding:10px; margin:10px 0; border-radius:5px; }
+button { background:#1565c0; color:white; border:none; cursor:pointer; }
+button:hover { background:#0d47a1; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Admin - Update Skills Database</h2>
+<form method="POST" enctype="multipart/form-data">
+<input type="file" name="skills_file" accept=".json" required>
+<button type="submit">Upload & Update</button>
+</form>
+</div>
+</body>
+</html>
